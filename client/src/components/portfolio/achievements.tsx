@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trophy, Award, Medal, Star, ExternalLink, Calendar, Users, TrendingUp, Code2 } from "lucide-react";
 import { type Achievement } from "@shared/schema";
+import AchievementForm from "./achievement-form";
 
 interface AchievementsProps {
   achievements: Achievement[];
@@ -11,13 +12,26 @@ interface AchievementsProps {
 }
 
 export default function Achievements({ achievements, isEditMode }: AchievementsProps) {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingAchievement, setEditingAchievement] = useState<Achievement | undefined>(undefined);
+
   const certifications = achievements.filter(a => a.type === "certification");
   const awards = achievements.filter(a => a.type === "award");
   const professionalAchievements = achievements.filter(a => a.type === "achievement");
 
   const handleAddAchievement = () => {
-    // This would open an add achievement form/modal
-    console.log("Add achievement");
+    setEditingAchievement(undefined);
+    setIsFormOpen(true);
+  };
+
+  const handleEditAchievement = (achievement: Achievement) => {
+    setEditingAchievement(achievement);
+    setIsFormOpen(true);
+  };
+
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setEditingAchievement(undefined);
   };
 
   const getIconForAchievement = (achievement: Achievement) => {
@@ -129,6 +143,20 @@ export default function Achievements({ achievements, isEditMode }: AchievementsP
                           <ExternalLink className="h-4 w-4" />
                         </Button>
                       )}
+                      {isEditMode && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-auto p-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditAchievement(cert);
+                          }}
+                          data-testid={`button-edit-cert-${cert.id}`}
+                        >
+                          <span className="text-xs">Edit</span>
+                        </Button>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -164,9 +192,9 @@ export default function Achievements({ achievements, isEditMode }: AchievementsP
                             {award.description}
                           </p>
                         )}
-                        {award.tags && award.tags.length > 0 && (
+                        <div className="flex items-center justify-between">
                           <div className="flex flex-wrap gap-2">
-                            {award.tags.map((tag, tagIndex) => (
+                            {award.tags && award.tags.length > 0 && award.tags.map((tag, tagIndex) => (
                               <Badge 
                                 key={tagIndex} 
                                 className={`${
@@ -179,7 +207,17 @@ export default function Achievements({ achievements, isEditMode }: AchievementsP
                               </Badge>
                             ))}
                           </div>
-                        )}
+                          {isEditMode && (
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => handleEditAchievement(award)}
+                              data-testid={`button-edit-award-${award.id}`}
+                            >
+                              Edit
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </CardContent>
@@ -231,12 +269,31 @@ export default function Achievements({ achievements, isEditMode }: AchievementsP
                         </span>
                       </div>
                     )}
+                    {isEditMode && (
+                      <div className="flex justify-end mt-4">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => handleEditAchievement(achievement)}
+                          data-testid={`button-edit-achievement-${achievement.id}`}
+                        >
+                          Edit
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}
             </div>
           </div>
         )}
+        
+        {/* Achievement Form */}
+        <AchievementForm
+          achievement={editingAchievement}
+          isOpen={isFormOpen}
+          onClose={handleCloseForm}
+        />
       </div>
     </div>
   );

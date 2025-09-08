@@ -19,8 +19,11 @@ export default function ExperienceModal({ experienceId, isEditMode, onClose }: E
   });
 
   const handleEdit = () => {
-    // This would open an edit form
-    console.log("Edit experience:", experienceId);
+    onClose();
+    // Trigger edit mode - we'll pass this through props
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('edit-experience', { detail: experience }));
+    }
   };
 
   if (isLoading) {
