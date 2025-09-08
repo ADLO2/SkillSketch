@@ -38,9 +38,14 @@ export class MemStorage implements IStorage {
   }
 
   async getUserInformation(userId: string = this.defaultUserId): Promise<UserInformation | undefined> {
-    return Array.from(this.userInformation.values()).find(info => 
-      userId ? info.id === userId : true
-    );
+    // For the default user, return the first (and presumably only) user information record
+    // For specific user IDs, match against the id field
+    if (userId === this.defaultUserId) {
+      const userInfos = Array.from(this.userInformation.values());
+      return userInfos.length > 0 ? userInfos[0] : undefined;
+    } else {
+      return this.userInformation.get(userId);
+    }
   }
 
   async createUserInformation(userInfo: InsertUserInformation): Promise<UserInformation> {
