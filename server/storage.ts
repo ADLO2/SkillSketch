@@ -1,0 +1,179 @@
+import { type UserInformation, type InsertUserInformation, type Experience, type InsertExperience, type Achievement, type InsertAchievement, type Portfolio } from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  // User Information
+  getUserInformation(userId?: string): Promise<UserInformation | undefined>;
+  createUserInformation(userInfo: InsertUserInformation): Promise<UserInformation>;
+  updateUserInformation(id: string, userInfo: Partial<InsertUserInformation>): Promise<UserInformation>;
+  
+  // Experiences
+  getExperiences(userId?: string): Promise<Experience[]>;
+  getExperience(id: string): Promise<Experience | undefined>;
+  createExperience(experience: InsertExperience): Promise<Experience>;
+  updateExperience(id: string, experience: Partial<InsertExperience>): Promise<Experience>;
+  deleteExperience(id: string): Promise<void>;
+  
+  // Achievements
+  getAchievements(userId?: string): Promise<Achievement[]>;
+  getAchievement(id: string): Promise<Achievement | undefined>;
+  createAchievement(achievement: InsertAchievement): Promise<Achievement>;
+  updateAchievement(id: string, achievement: Partial<InsertAchievement>): Promise<Achievement>;
+  deleteAchievement(id: string): Promise<void>;
+  
+  // Portfolio
+  getPortfolio(userId?: string): Promise<Portfolio>;
+}
+
+export class MemStorage implements IStorage {
+  private userInformation: Map<string, UserInformation>;
+  private experiences: Map<string, Experience>;
+  private achievements: Map<string, Achievement>;
+  private defaultUserId = "default-user";
+
+  constructor() {
+    this.userInformation = new Map();
+    this.experiences = new Map();
+    this.achievements = new Map();
+  }
+
+  async getUserInformation(userId: string = this.defaultUserId): Promise<UserInformation | undefined> {
+    return Array.from(this.userInformation.values()).find(info => 
+      userId ? info.id === userId : true
+    );
+  }
+
+  async createUserInformation(userInfo: InsertUserInformation): Promise<UserInformation> {
+    const id = randomUUID();
+    const now = new Date();
+    const newUserInfo: UserInformation = {
+      ...userInfo,
+      id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.userInformation.set(id, newUserInfo);
+    return newUserInfo;
+  }
+
+  async updateUserInformation(id: string, userInfo: Partial<InsertUserInformation>): Promise<UserInformation> {
+    const existing = this.userInformation.get(id);
+    if (!existing) {
+      throw new Error("User information not found");
+    }
+    
+    const updated: UserInformation = {
+      ...existing,
+      ...userInfo,
+      updatedAt: new Date(),
+    };
+    this.userInformation.set(id, updated);
+    return updated;
+  }
+
+  async getExperiences(userId: string = this.defaultUserId): Promise<Experience[]> {
+    return Array.from(this.experiences.values())
+      .filter(exp => userId ? exp.userId === userId : true)
+      .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+  }
+
+  async getExperience(id: string): Promise<Experience | undefined> {
+    return this.experiences.get(id);
+  }
+
+  async createExperience(experience: InsertExperience): Promise<Experience> {
+    const id = randomUUID();
+    const now = new Date();
+    const newExperience: Experience = {
+      ...experience,
+      id,
+      userId: experience.userId || this.defaultUserId,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.experiences.set(id, newExperience);
+    return newExperience;
+  }
+
+  async updateExperience(id: string, experience: Partial<InsertExperience>): Promise<Experience> {
+    const existing = this.experiences.get(id);
+    if (!existing) {
+      throw new Error("Experience not found");
+    }
+    
+    const updated: Experience = {
+      ...existing,
+      ...experience,
+      updatedAt: new Date(),
+    };
+    this.experiences.set(id, updated);
+    return updated;
+  }
+
+  async deleteExperience(id: string): Promise<void> {
+    if (!this.experiences.has(id)) {
+      throw new Error("Experience not found");
+    }
+    this.experiences.delete(id);
+  }
+
+  async getAchievements(userId: string = this.defaultUserId): Promise<Achievement[]> {
+    return Array.from(this.achievements.values())
+      .filter(achievement => userId ? achievement.userId === userId : true)
+      .sort((a, b) => new Date(b.issuedDate || 0).getTime() - new Date(a.issuedDate || 0).getTime());
+  }
+
+  async getAchievement(id: string): Promise<Achievement | undefined> {
+    return this.achievements.get(id);
+  }
+
+  async createAchievement(achievement: InsertAchievement): Promise<Achievement> {
+    const id = randomUUID();
+    const now = new Date();
+    const newAchievement: Achievement = {
+      ...achievement,
+      id,
+      userId: achievement.userId || this.defaultUserId,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.achievements.set(id, newAchievement);
+    return newAchievement;
+  }
+
+  async updateAchievement(id: string, achievement: Partial<InsertAchievement>): Promise<Achievement> {
+    const existing = this.achievements.get(id);
+    if (!existing) {
+      throw new Error("Achievement not found");
+    }
+    
+    const updated: Achievement = {
+      ...existing,
+      ...achievement,
+      updatedAt: new Date(),
+    };
+    this.achievements.set(id, updated);
+    return updated;
+  }
+
+  async deleteAchievement(id: string): Promise<void> {
+    if (!this.achievements.has(id)) {
+      throw new Error("Achievement not found");
+    }
+    this.achievements.delete(id);
+  }
+
+  async getPortfolio(userId: string = this.defaultUserId): Promise<Portfolio> {
+    const userInformation = await this.getUserInformation(userId);
+    const experiences = await this.getExperiences(userId);
+    const achievements = await this.getAchievements(userId);
+    
+    return {
+      userInformation: userInformation || null,
+      experiences,
+      achievements,
+    };
+  }
+}
+
+export const storage = new MemStorage();
