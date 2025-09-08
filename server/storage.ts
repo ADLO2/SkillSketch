@@ -51,6 +51,13 @@ export class MemStorage implements IStorage {
       id,
       createdAt: now,
       updatedAt: now,
+      phone: userInfo.phone || null,
+      location: userInfo.location || null,
+      profilePicture: userInfo.profilePicture || null,
+      professionalSummary: userInfo.professionalSummary || null,
+      skills: userInfo.skills || null,
+      education: userInfo.education || null,
+      socialLinks: userInfo.socialLinks || null,
     };
     this.userInformation.set(id, newUserInfo);
     return newUserInfo;
@@ -66,6 +73,13 @@ export class MemStorage implements IStorage {
       ...existing,
       ...userInfo,
       updatedAt: new Date(),
+      phone: userInfo.phone !== undefined ? userInfo.phone : existing.phone,
+      location: userInfo.location !== undefined ? userInfo.location : existing.location,
+      profilePicture: userInfo.profilePicture !== undefined ? userInfo.profilePicture : existing.profilePicture,
+      professionalSummary: userInfo.professionalSummary !== undefined ? userInfo.professionalSummary : existing.professionalSummary,
+      skills: userInfo.skills !== undefined ? userInfo.skills : existing.skills,
+      education: userInfo.education !== undefined ? userInfo.education : existing.education,
+      socialLinks: userInfo.socialLinks !== undefined ? userInfo.socialLinks : existing.socialLinks,
     };
     this.userInformation.set(id, updated);
     return updated;
@@ -90,6 +104,12 @@ export class MemStorage implements IStorage {
       userId: experience.userId || this.defaultUserId,
       createdAt: now,
       updatedAt: now,
+      companyLogo: experience.companyLogo || null,
+      endDate: experience.endDate || null,
+      location: experience.location || null,
+      technologies: experience.technologies || null,
+      achievements: experience.achievements || null,
+      employmentType: experience.employmentType || null,
     };
     this.experiences.set(id, newExperience);
     return newExperience;
@@ -105,6 +125,12 @@ export class MemStorage implements IStorage {
       ...existing,
       ...experience,
       updatedAt: new Date(),
+      companyLogo: experience.companyLogo !== undefined ? experience.companyLogo : existing.companyLogo,
+      endDate: experience.endDate !== undefined ? experience.endDate : existing.endDate,
+      location: experience.location !== undefined ? experience.location : existing.location,
+      technologies: experience.technologies !== undefined ? experience.technologies : existing.technologies,
+      achievements: experience.achievements !== undefined ? experience.achievements : existing.achievements,
+      employmentType: experience.employmentType !== undefined ? experience.employmentType : existing.employmentType,
     };
     this.experiences.set(id, updated);
     return updated;
@@ -136,6 +162,16 @@ export class MemStorage implements IStorage {
       userId: achievement.userId || this.defaultUserId,
       createdAt: now,
       updatedAt: now,
+      issuer: achievement.issuer || null,
+      issuedDate: achievement.issuedDate || null,
+      expiryDate: achievement.expiryDate || null,
+      credentialId: achievement.credentialId || null,
+      credentialUrl: achievement.credentialUrl || null,
+      description: achievement.description || null,
+      icon: achievement.icon || null,
+      color: achievement.color || null,
+      tags: achievement.tags || null,
+      metrics: achievement.metrics || null,
     };
     this.achievements.set(id, newAchievement);
     return newAchievement;
@@ -151,6 +187,16 @@ export class MemStorage implements IStorage {
       ...existing,
       ...achievement,
       updatedAt: new Date(),
+      issuer: achievement.issuer !== undefined ? achievement.issuer : existing.issuer,
+      issuedDate: achievement.issuedDate !== undefined ? achievement.issuedDate : existing.issuedDate,
+      expiryDate: achievement.expiryDate !== undefined ? achievement.expiryDate : existing.expiryDate,
+      credentialId: achievement.credentialId !== undefined ? achievement.credentialId : existing.credentialId,
+      credentialUrl: achievement.credentialUrl !== undefined ? achievement.credentialUrl : existing.credentialUrl,
+      description: achievement.description !== undefined ? achievement.description : existing.description,
+      icon: achievement.icon !== undefined ? achievement.icon : existing.icon,
+      color: achievement.color !== undefined ? achievement.color : existing.color,
+      tags: achievement.tags !== undefined ? achievement.tags : existing.tags,
+      metrics: achievement.metrics !== undefined ? achievement.metrics : existing.metrics,
     };
     this.achievements.set(id, updated);
     return updated;
