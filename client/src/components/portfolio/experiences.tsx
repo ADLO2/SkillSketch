@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Briefcase, Plus, Calendar, MapPin, ArrowRight, Building } from "lucide-react";
 import { type Experience } from "@shared/schema";
+import ExperienceForm from "./experience-form";
 
 interface ExperiencesProps {
   experiences: Experience[];
@@ -12,10 +13,36 @@ interface ExperiencesProps {
 }
 
 export default function Experiences({ experiences, isEditMode, onExperienceClick }: ExperiencesProps) {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingExperience, setEditingExperience] = useState<Experience | undefined>(undefined);
+
   const handleAddExperience = () => {
-    // This would open an add experience form/modal
-    console.log("Add experience");
+    setEditingExperience(undefined);
+    setIsFormOpen(true);
   };
+
+  const handleEditExperience = (experience: Experience) => {
+    setEditingExperience(experience);
+    setIsFormOpen(true);
+  };
+
+  const handleCloseForm = () => {
+    setIsFormOpen(false);
+    setEditingExperience(undefined);
+  };
+
+  // Listen for edit events from experience modal
+  useEffect(() => {
+    const handleEditEvent = (event: CustomEvent) => {
+      const experience = event.detail;
+      handleEditExperience(experience);
+    };
+
+    window.addEventListener('edit-experience', handleEditEvent as EventListener);
+    return () => {
+      window.removeEventListener('edit-experience', handleEditEvent as EventListener);
+    };
+  }, []);
 
   if (experiences.length === 0 && !isEditMode) {
     return (
@@ -137,16 +164,39 @@ export default function Experiences({ experiences, isEditMode, onExperienceClick
                 
                 <div className="flex justify-between items-center">
                   <span className="text-xs text-muted-foreground">Click for details</span>
-                  <ArrowRight className={`h-4 w-4 ${
-                    index % 3 === 0 ? "text-primary" :
-                    index % 3 === 1 ? "text-secondary" :
-                    "text-accent"
-                  }`} />
+                  <div className="flex items-center gap-2">
+                    {isEditMode && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 w-6 p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditExperience(experience);
+                        }}
+                        data-testid={`button-edit-experience-${experience.id}`}
+                      >
+                        <span className="text-xs">Edit</span>
+                      </Button>
+                    )}
+                    <ArrowRight className={`h-4 w-4 ${
+                      index % 3 === 0 ? "text-primary" :
+                      index % 3 === 1 ? "text-secondary" :
+                      "text-accent"
+                    }`} />
+                  </div>
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
+        
+        {/* Experience Form */}
+        <ExperienceForm
+          experience={editingExperience}
+          isOpen={isFormOpen}
+          onClose={handleCloseForm}
+        />
       </div>
     </div>
   );
